@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: en-US
+early_access: false
+
+reviews:
+  profile: quiet
+  auto_approvals:
+    enabled: false
+  # No CodeRabbit check or status on PRs: skipped and rate-limited reviews count as passing,
+  # so Renovate could automerge on that alone.
+  review_progress: false
+  commit_status: false
+  sequence_diagrams: false
+  estimate_code_review_effort: false
+  suggested_labels: false
+  suggested_reviewers: false
+  in_progress_fortune: false
+  poem: false
+  auto_review:
+    enabled: true
+    drafts: false
+    # Review once when a PR is ready. Request later reviews with `@coderabbitai review`.
+    auto_incremental_review: false
+    ignore_usernames:
+      - 'renovate[bot]'
+  finishing_touches:
+    docstrings:
+      enabled: false
+    unit_tests:
+      enabled: false
+  pre_merge_checks:
+    docstrings:
+      mode: 'off'
+  # Lock files, images, fonts and dist/ are already excluded by default.
+  path_filters:
+    - '!src/popup/reset.css'
+    - '!LICENSE'
+  path_instructions:
+    - path: '**/*'
+      instructions: |
+        Report bugs, security issues and broken behaviour. Prettier handles formatting, so skip style nits.
+    - path: 'src/manifest.ts'
+      instructions: |
+        Flag any new or broader permission, host permission or content script match that the change does not need.
+        The build must keep working in Chromium (background.service_worker) and Firefox (background.scripts).
+    - path: 'src/lib/features/**'
+      instructions: |
+        Features run in the AliExpress content script and are toggled at runtime, repeatedly.
+        Check that activate is safe to call twice, and that disable disconnects observers and restores the DOM.
+        Treat page content as untrusted. AliExpress class names are generated, so selectors may match nothing.
+    - path: 'src/{background,content,popup,lib/config,lib/messages}/**'
+      instructions: |
+        Use webextension-polyfill (`browser.*`) instead of `chrome.*`.
+        Check async error handling across popup, background and content script messaging and extension storage.
+    - path: 'e2e/**'
+      instructions: |
+        Playwright tests load the built extension and run against the live aliexpress.com. Flag missing awaits and
+        flaky waits.
+
+chat:
+  art: false
